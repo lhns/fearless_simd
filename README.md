@@ -7,6 +7,14 @@ For now, prefer updating the package-level readmes, e.g. fearless_simd/README.md
 
 -->
 
+> **Fork note (lhns/fearless_simd, branch `xtensa-align16`).** Based on the 1.3.0 release commit `2ac6acd`.
+> On `target_arch = "xtensa"` the 32- and 64-byte vector alignments are capped at 16 (the stack alignment).
+> Espressif's LLVM miscompiles functions that realign the stack: it reads stack-passed arguments from the moved
+> stack pointer ([espressif/llvm-project#140](https://github.com/espressif/llvm-project/issues/140)), which crashed
+> vello_cpu on the ESP32-S3. Other targets are unchanged. The change is in `fearless_simd/src/support.rs`
+> and in the generator (`fearless_simd_gen/src/mk_simd_types.rs`, regenerated into `generated/simd_types.rs`).
+> Not submitted upstream.
+
 <div align="center">
 
 # Fearless SIMD

@@ -336,10 +336,20 @@ pub(crate) fn mk_simd_types() -> TokenStream {
         // There are architecture-specific "load" intrinsics, but they can actually be *worse* for performance. If they
         // lower to LLVM intrinsics, they will likely not be optimized until much later in the pipeline (if at all),
         // resulting in substantially worse codegen. See https://github.com/linebender/fearless_simd/pull/185.
+        // Espressif's LLVM miscompiles functions that realign the stack (espressif/llvm-project#140),
+        // so on Xtensa the alignment is capped at 16, the stack alignment. See the README.
+        let repr = if align > 16 {
+            quote! {
+                #[cfg_attr(not(target_arch = "xtensa"), repr(C, align(#align_lit)))]
+                #[cfg_attr(target_arch = "xtensa", repr(C, align(16)))]
+            }
+        } else {
+            quote! { #[repr(C, align(#align_lit))] }
+        };
         result.extend(quote! {
             #[doc = #doc]
             #[derive(Clone, Copy)]
-            #[repr(C, align(#align_lit))]
+            #repr
             pub struct #name<S: Simd> {
                 pub(crate) val: S::#name,
                 pub simd: S,

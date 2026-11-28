@@ -11,7 +11,8 @@
 pub struct Aligned128<T>(pub T);
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(32))]
+#[cfg_attr(not(target_arch = "xtensa"), repr(C, align(32)))]
+#[cfg_attr(target_arch = "xtensa", repr(C, align(16)))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
@@ -20,7 +21,8 @@ pub struct Aligned128<T>(pub T);
 pub struct Aligned256<T>(pub T);
 
 #[derive(Clone, Copy, Debug)]
-#[repr(C, align(64))]
+#[cfg_attr(not(target_arch = "xtensa"), repr(C, align(64)))]
+#[cfg_attr(target_arch = "xtensa", repr(C, align(16)))]
 #[expect(
     unnameable_types,
     reason = "This is used internally, but needs to be `pub` as it's used in a sealed interface"
@@ -311,7 +313,8 @@ const fn compact_prefix_mask_table() -> [Aligned256<[u8; 32]>; 33] {
 }
 
 #[derive(Clone, Copy)]
-#[repr(C, align(32))]
+#[cfg_attr(not(target_arch = "xtensa"), repr(C, align(32)))]
+#[cfg_attr(target_arch = "xtensa", repr(C, align(16)))]
 pub(crate) struct Compact32StitchControls {
     pub(crate) left_same: [u8; 32],
     pub(crate) left_cross: [u8; 32],
